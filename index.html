@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arithmetic drill log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: precise, quiet, fast: a stopwatch, not a game show
+   IDEA: a lab instrument with one long time scale and a printed log tape
+   PICTURE: the live problem, huge, over a ticked time scale with an orange pointer
+   COLOUR and TYPE: aluminium, black, one orange pointer; Geist with tabular figures
+   LAYOUT: tabs on top, instrument panel full width, log below in cards */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f7f7f8,#1c1e21);--ink:light-dark(#111214,#ececee);--mute:light-dark(#5b5f66,#9a9ea6);--line:light-dark(#c9cbcf,#34373c);--acc:#ff4f00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px) 40px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:20px 0 12px}
+h1{font-size:20px;font-weight:600;margin:0;letter-spacing:-.01em}
+.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px}
+.tabs button{min-height:40px;padding:0 20px;border:0;border-radius:7px;background:none;color:var(--mute);font:500 15px Geist,system-ui,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tabs[inert]{opacity:.45}
+.panel,.card{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.panel{padding:clamp(20px,4vw,40px);margin:8px 0 24px}
+.card{padding:20px;margin-bottom:20px}
+h2{font-size:clamp(28px,4vw,36px);line-height:1.05;margin:0 0 10px;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+h3{font-size:17px;margin:0 0 12px;font-weight:600}
+p{margin:0 0 16px}.lede{color:var(--mute);max-width:62ch}
+.k{display:block;font-size:13px;color:var(--mute)}
+.ops{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 24px;align-items:center;margin:24px 0}
+.op{display:flex;align-items:center;gap:10px;font-weight:500;min-height:44px;cursor:pointer}
+.op input{width:20px;height:20px;accent-color:var(--acc)}
+.rng{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--mute)}
+input[type=number],select{font:16px Geist,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;height:44px;padding:0 10px}
+input[type=number]{width:5.2em}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.go,.sec{min-height:48px;padding:0 24px;border-radius:10px;font:600 16px Geist,system-ui,sans-serif;cursor:pointer}
+.go{border:0;background:var(--acc);color:#111}
+.sec{border:1px solid var(--line);background:none;color:var(--ink)}
+.link{border:0;background:none;color:var(--mute);font:inherit;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}
+.danger{color:#c8331b}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.err{color:#c8331b;min-height:1.5em}
+.readout{display:flex;justify-content:space-between;align-items:end;margin-bottom:14px}
+.v{font-size:clamp(32px,5vw,44px);font-weight:600;line-height:1}
+.readout div:last-child{text-align:right}
+.scale{position:relative;height:40px;border-bottom:2px solid var(--ink);background-image:linear-gradient(90deg,var(--ink) 1px,transparent 1px),linear-gradient(90deg,var(--mute) 1px,transparent 1px);background-size:10% 20px,2% 9px;background-position:0 100%,0 100%;background-repeat:repeat-x}
+#fill{position:absolute;left:0;top:0;bottom:0;width:0;background:color-mix(in srgb,var(--acc) 16%,transparent)}
+#ptr{position:absolute;top:-8px;bottom:-2px;width:3px;margin-left:-1.5px;left:0;background:var(--acc)}
+#ptr::before{content:"";position:absolute;top:-2px;left:-5px;border:6.5px solid transparent;border-top:9px solid var(--acc)}
+.prob{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:.28em;font-size:clamp(44px,10vw,92px);font-weight:500;letter-spacing:-.02em;line-height:1.1;padding:clamp(32px,7vw,72px) 0 clamp(16px,4vw,32px)}
+.eq{color:var(--mute)}
+.prob input{font:inherit;width:4.6ch;border:0;border-bottom:3px solid var(--ink);border-radius:0;background:none;color:var(--ink);padding:0;outline:none}
+.prob input:focus{border-bottom-color:var(--acc)}
+.hint{text-align:center;color:var(--mute);font-size:15px;margin:0}
+.done{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px 40px;align-items:start}
+#dScore{font-size:clamp(72px,14vw,128px);font-weight:600;line-height:.95;letter-spacing:-.03em;display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-size:28px;font-weight:600;line-height:1.15;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 20px}
+.bar{display:grid;grid-template-columns:7.2em minmax(0,1fr) 6.8em;gap:12px;align-items:center;min-height:32px}
+.bar.sub .bl{padding-left:1em;color:var(--mute)}
+.tr{height:12px;background:color-mix(in srgb,var(--line) 55%,transparent);border-radius:2px;overflow:hidden}
+.tr i{display:block;height:100%;background:var(--ink)}
+.bar.hot .tr i{background:var(--acc)}
+.bv{text-align:right;white-space:nowrap;font-size:15px}
+small{color:var(--mute);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:13px;color:var(--mute);font-weight:500}
+.n{text-align:right}
+.scroll{overflow-x:auto}.tall{max-height:460px;overflow:auto}
+thead th{position:sticky;top:0;background:var(--panel)}
+.empty{color:var(--mute)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.head h3{margin:0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.show{opacity:1}
+@media(max-width:600px){.ops{grid-template-columns:1fr;gap:4px}.rng{margin-bottom:12px}.done{grid-template-columns:1fr}.bar{grid-template-columns:5.6em minmax(0,1fr) 6em;gap:8px}table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style></head><body>
+<div class="wrap">
+<header><h1>Arithmetic drill</h1>
+<div class="tabs" id="tabs" role="tablist"><button role="tab" id="tPlay" aria-selected="true">Play</button><button role="tab" id="tLog" aria-selected="false">Log</button></div></header>
+
+<section id="setup" class="panel">
+<h2>Zetamac rules, with a stopwatch on every problem</h2>
+<p class="lede">Each problem is timed from the moment it appears until you type the right answer. Everything lands in the Log tab, which you can download as a spreadsheet.</p>
+<form id="setupF">
+<div class="ops">
+<label class="op"><input type="checkbox" id="opAdd">Addition</label>
+<span class="rng">(<input type="number" id="a1" aria-label="Addition first number from">to<input type="number" id="a2" aria-label="Addition first number to">) + (<input type="number" id="a3" aria-label="Addition second number from">to<input type="number" id="a4" aria-label="Addition second number to">)</span>
+<label class="op"><input type="checkbox" id="opSub">Subtraction</label>
+<span class="rng">Addition problems in reverse</span>
+<label class="op"><input type="checkbox" id="opMul">Multiplication</label>
+<span class="rng">(<input type="number" id="m1" aria-label="Multiplication first number from">to<input type="number" id="m2" aria-label="Multiplication first number to">) × (<input type="number" id="m3" aria-label="Multiplication second number from">to<input type="number" id="m4" aria-label="Multiplication second number to">)</span>
+<label class="op"><input type="checkbox" id="opDiv">Division</label>
+<span class="rng">Multiplication problems in reverse</span>
+</div>
+<div class="row"><label for="dur">Duration</label><select id="dur"><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="120">120 seconds</option><option value="300">5 minutes</option><option value="600">10 minutes</option></select>
+<button class="go" type="submit">Start</button></div>
+<p class="err" id="err" role="alert"></p>
+</form>
+</section>
+
+<section id="game" class="panel" hidden>
+<div class="readout"><div><span class="k">Seconds left</span><span class="v" id="left">120</span></div><div><span class="k">Score</span><span class="v" id="score">0</span></div></div>
+<div class="scale" aria-hidden="true"><div id="fill"></div><i id="ptr"></i></div>
+<div class="prob"><span id="q"></span><span class="eq">=</span><input id="ans" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer"></div>
+<p class="hint">Type the answer; it moves on by itself. <button class="link" id="quit" type="button">End early</button></p>
+</section>
+
+<section id="done" class="panel" hidden>
+<div class="done">
+<div><span class="k">Score</span><span id="dScore">0</span><p id="dLine" style="margin-top:12px"></p>
+<div class="row"><button class="go" id="again">Play again</button><button class="sec" id="toLog">Open the log</button></div></div>
+<div><h3>Slowest this round</h3><div id="dSlow"></div></div>
+</div>
+</section>
+
+<section id="log" hidden>
+<div class="panel" style="padding-bottom:20px">
+<div class="head"><h2 style="margin:0">Where your time goes</h2><label class="row" style="gap:8px"><span class="k" style="display:inline">Show</span><select id="scope"><option value="all">All rounds</option><option value="10">Last 10 rounds</option><option value="1">Last round</option></select></label></div>
+<p class="lede" style="margin:0">Times are medians, so one zoned-out problem doesn’t skew a row. The orange bar is your slowest group.</p>
+</div>
+<p class="empty card" id="empty">Play a round and every problem you solve shows up here.</p>
+<div id="logBody" hidden>
+<div class="stats" id="stats"></div>
+<div class="cols">
+<div class="card"><h3>By operation</h3><div id="byOp"></div></div>
+<div class="card"><h3>By times table (× and ÷)</h3><div id="byFac"></div></div>
+</div>
+<div class="card"><h3>Slowest problems</h3><div class="scroll"><table id="slow"></table></div></div>
+<div class="card"><div class="head"><h3>Every problem</h3><div class="row"><button class="go dl" hidden>Download spreadsheet (.csv)</button><button class="sec" id="copy">Copy for Sheets</button></div></div>
+<p class="empty" id="allNote"></p><div class="tall scroll"><table id="all"></table></div></div>
+</div>
+<p class="row" style="justify-content:space-between"><small id="store">History is saved in this browser.</small><button class="link danger" id="clear">Clear history</button></p>
+</section>
+</div>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const OPN={'+':'Addition','-':'Subtraction','x':'Multiplication','/':'Division'};
+const SYM={'+':'+','-':'−','x':'×','/':'÷'};
+const ASC={'+':'+','-':'-','x':'x','/':'/'};
+const LS='drilllog.runs.v1',LSS='drilllog.settings.v1';
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const validRun=r=>r&&typeof r.id==='string'&&typeof r.t==='string'&&Array.isArray(r.p);
+let runs=(lsGet(LS,[])||[]).filter(validRun);
+const S=Object.assign({add:true,sub:true,mul:true,div:true,a1:2,a2:100,a3:2,a4:100,m1:2,m2:12,m3:2,m4:100,dur:120},lsGet(LSS,{}));
+let G=null,col=null,synced=false,dl=null;
+
+const pad=n=>String(n).padStart(2,'0');
+const fmtDate=t=>{const d=new Date(t);return isNaN(d)?'':`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const med=a=>{if(!a.length)return NaN;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const sec=ms=>isFinite(ms)?(ms/1000).toFixed(ms<10000?2:1)+' s':'–';
+const txt=p=>`${p.L} ${SYM[p.o]||'?'} ${p.R}`;
+const R=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+let toastT;const flash=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)};
+
+function fillSettings(){$('opAdd').checked=!!S.add;$('opSub').checked=!!S.sub;$('opMul').checked=!!S.mul;$('opDiv').checked=!!S.div;
+ for(const k of['a1','a2','a3','a4','m1','m2','m3','m4'])$(k).value=S[k];$('dur').value=String(S.dur);if(!$('dur').value)$('dur').value='120'}
+function readSettings(){
+ const n=(id,d,min)=>{const v=parseInt($(id).value,10);return Number.isFinite(v)?Math.max(min,v):d};
+ const pair=(a,b,da,db,min)=>{let x=n(a,da,min),y=n(b,db,min);if(x>y)[x,y]=[y,x];S[a]=x;S[b]=y};
+ S.add=$('opAdd').checked;S.sub=$('opSub').checked;S.mul=$('opMul').checked;S.div=$('opDiv').checked;
+ pair('a1','a2',2,100,0);pair('a3','a4',2,100,0);pair('m1','m2',2,12,1);pair('m3','m4',2,100,0);
+ S.dur=Number($('dur').value)||120;lsSet(LSS,S);fillSettings()}
+
+function gen(){
+ const ops=[];if(S.add)ops.push('+');if(S.sub)ops.push('-');if(S.mul)ops.push('x');if(S.div)ops.push('/');
+ const o=ops[Math.floor(Math.random()*ops.length)];
+ if(o==='+'||o==='-'){const x=R(S.a1,S.a2),y=R(S.a3,S.a4);
+  if(o==='+')return{o,L:x,R:y,a:x+y,f:null,c:(x%10+y%10)>=10};
+  const s=x+y;return{o,L:s,R:x,a:y,f:null,c:(s%10)<(x%10)}}
+ const f=R(S.m1,S.m2),y=R(S.m3,S.m4);
+ return o==='x'?{o,L:f,R:y,a:f*y,f,c:null}:{o,L:f*y,R:f,a:y,f,c:null}}
+
+function show(v){for(const id of['setup','game','done','log'])$(id).hidden=id!==v;
+ const isLog=v==='log';$('tPlay').setAttribute('aria-selected',String(!isLog));$('tLog').setAttribute('aria-selected',String(isLog));$('tabs').inert=v==='game'}
+
+function start(){readSettings();
+ if(!(S.add||S.sub||S.mul||S.div)){$('err').textContent='Turn on at least one operation.';return}
+ $('err').textContent='';
+ G={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:new Date().toISOString(),p:[],cur:null,fx:0};
+ $('score').textContent='0';show('game');G.t0=performance.now();G.end=G.t0+S.dur*1000;next();$('ans').focus();tick()}
+function next(){let q;do{q=gen()}while(G.cur&&q.o===G.cur.o&&q.L===G.cur.L&&q.R===G.cur.R&&Math.random()<.95);
+ G.cur=q;G.fx=0;G.shown=performance.now();$('q').textContent=txt(q);$('ans').value=''}
+function tick(){if(!G)return;const now=performance.now(),left=Math.max(0,G.end-now),pct=100*(1-left/(S.dur*1000));
+ $('left').textContent=Math.ceil(left/1000);$('ptr').style.left=pct+'%';$('fill').style.width=pct+'%';
+ if(left<=0)return finish();G.raf=requestAnimationFrame(tick)}
+function finish(){if(!G)return;cancelAnimationFrame(G.raf);
+ const run={id:G.id,t:G.t,dur:Math.round(Math.min(S.dur*1000,performance.now()-G.t0)/1000),score:G.p.length,p:G.p};G=null;
+ if(run.p.length){runs.push(run);lsSet(LS,runs);if(col&&synced)col.doc(run.id).set(run).catch(()=>flash('Couldn’t save this round to your account; it’s kept in this browser.'))}
+ renderDone(run);renderLog();show('done');$('again').focus()}
+
+$('ans').addEventListener('input',()=>{if(!G)return;if($('ans').value.trim()===String(G.cur.a)){
+ const c=G.cur;G.p.push({n:G.p.length+1,o:c.o,L:c.L,R:c.R,a:c.a,ms:Math.round(performance.now()-G.shown),fx:G.fx,f:c.f,c:c.c});
+ $('score').textContent=G.p.length;next()}});
+$('ans').addEventListener('keydown',e=>{if(G&&e.key==='Backspace'&&$('ans').value)G.fx++});
+$('setupF').addEventListener('submit',e=>{e.preventDefault();start()});
+$('quit').onclick=finish;
+$('again').onclick=start;
+$('toLog').onclick=()=>{show('log');renderLog()};
+$('tPlay').onclick=()=>show('setup');
+$('tLog').onclick=()=>{show('log');renderLog()};
+$('scope').onchange=renderLog;
+
+function renderDone(r){$('dScore').textContent=r.score;
+ $('dLine').textContent=r.p.length?`${r.p.length} problems in ${r.dur} s · median ${sec(med(r.p.map(p=>p.ms)))} each`:'No problems solved this round, so nothing was logged.';
+ const s=[...r.p].sort((a,b)=>b.ms-a.ms).slice(0,6);
+ $('dSlow').innerHTML=s.length?'<table><tbody>'+s.map(p=>`<tr><td>${esc(txt(p))} = ${esc(p.a)}</td><td class="n">${sec(p.ms)}</td><td class="n"><small>${p.fx?esc(p.fx)+' backspace'+(p.fx>1?'s':''):''}</small></td></tr>`).join('')+'</tbody></table>':'<p class="empty">Nothing yet.</p>'}
+
+function bars(rows){const d=rows.map(r=>({...r,m:med(r.ms)})).filter(r=>r.ms.length);
+ if(!d.length)return'<p class="empty">No problems of this kind yet.</p>';
+ const max=Math.max(...d.map(r=>r.m));
+ return d.map(r=>`<div class="bar${r.sub?' sub':''}${r.m===max&&d.length>1?' hot':''}"><span class="bl">${esc(r.label)}</span><span class="tr"><i style="width:${(100*r.m/max).toFixed(1)}%"></i></span><span class="bv">${sec(r.m)} <small>· ${r.ms.length}</small></span></div>`).join('')}
+
+function scoped(){const v=$('scope').value;return v==='all'?runs:runs.slice(-Number(v))}
+function renderLog(){
+ const rs=scoped(),ps=rs.flatMap(r=>r.p.map(p=>({...p,t:r.t})));
+ $('empty').hidden=ps.length>0;$('logBody').hidden=!ps.length;if(!ps.length)return;
+ const sc=rs.map(r=>Number(r.score)||0);
+ $('stats').innerHTML=[['Rounds',rs.length],['Best score',Math.max(...sc)],['Last score',sc[sc.length-1]],['Median per problem',sec(med(ps.map(p=>p.ms)))],['Problems logged',ps.length]].map(([k,v])=>`<div class="stat"><span class="k">${k}</span><b>${esc(v)}</b></div>`).join('');
+ const by=fn=>ps.filter(fn).map(p=>Number(p.ms)||0);
+ $('byOp').innerHTML=bars([{label:'Addition',ms:by(p=>p.o==='+')},{label:'no carry',sub:1,ms:by(p=>p.o==='+'&&p.c===false)},{label:'carrying',sub:1,ms:by(p=>p.o==='+'&&p.c===true)},
+  {label:'Subtraction',ms:by(p=>p.o==='-')},{label:'no borrow',sub:1,ms:by(p=>p.o==='-'&&p.c===false)},{label:'borrowing',sub:1,ms:by(p=>p.o==='-'&&p.c===true)},
+  {label:'Multiplication',ms:by(p=>p.o==='x')},{label:'Division',ms:by(p=>p.o==='/')}]);
+ const fs=[...new Set(ps.filter(p=>p.f!=null).map(p=>p.f))].sort((a,b)=>a-b);
+ $('byFac').innerHTML=fs.length?bars(fs.map(f=>({label:`${f}s`,ms:by(p=>p.f===f)}))):'<p class="empty">Turn on × or ÷ to see this.</p>';
+ const slow=[...ps].sort((a,b)=>b.ms-a.ms).slice(0,12);
+ const head=c=>'<thead><tr>'+c.map(([h,n])=>`<th${n?' class="n"':''}>${h}</th>`).join('')+'</tr></thead>';
+ $('slow').innerHTML=head([['Problem'],['Answer',1],['Time',1],['Backspaces',1],['Round']])+'<tbody>'+slow.map(p=>`<tr><td>${esc(txt(p))}</td><td class="n">${esc(p.a)}</td><td class="n">${sec(p.ms)}</td><td class="n">${esc(p.fx)}</td><td>${esc(fmtDate(p.t))}</td></tr>`).join('')+'</tbody>';
+ const recent=ps.slice().reverse().slice(0,300);
+ $('allNote').textContent=ps.length>300?`Showing the latest 300 of ${ps.length}. The download has every one.`:'';$('allNote').hidden=ps.length<=300;
+ $('all').innerHTML=head([['Round'],['#',1],['Problem'],['Answer',1],['Time',1],['Backspaces',1]])+'<tbody>'+recent.map(p=>`<tr><td>${esc(fmtDate(p.t))}</td><td class="n">${esc(p.n)}</td><td>${esc(txt(p))}</td><td class="n">${esc(p.a)}</td><td class="n">${sec(p.ms)}</td><td class="n">${esc(p.fx)}</td></tr>`).join('')+'</tbody>'}
+
+function table(){const out=[['round_started','round_score','problem_no','operation','problem','answer','seconds','backspaces','times_table','carry_or_borrow']];
+ runs.forEach(r=>r.p.forEach(p=>out.push([fmtDate(r.t),r.score,p.n,OPN[p.o]||p.o,`${p.L} ${ASC[p.o]||'?'} ${p.R}`,p.a,((Number(p.ms)||0)/1000).toFixed(3),p.fx,p.f??'',p.c==null?'':(p.c?'yes':'no')])));return out}
+const safe=v=>{const s=String(v??'');return/^[=+\-@\t\r]/.test(s)?"'"+s:s};
+const csv=()=>table().map(r=>r.map(v=>{const s=safe(v);return/[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\r\n');
+const tsv=()=>table().map(r=>r.map(v=>safe(v).replace(/[\t\n\r]/g,' ')).join('\t')).join('\n');
+const standalone=typeof claude==='undefined';
+document.querySelectorAll('.dl').forEach(b=>b.onclick=()=>{const d=new Date(),name=`drill-log-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.csv`;
+ if(!dl){if(!standalone)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv()],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return}
+ dl.save({filename:name,data:csv()}).then(r=>{if(r&&r.status==='saved')flash('Spreadsheet saved')}).catch(e=>{if(!e||e.code!=='declined')flash('Couldn’t save the file here. Use Copy for Sheets instead.')})});
+$('copy').onclick=()=>{try{navigator.clipboard.writeText(tsv()).then(()=>flash('Copied. Paste into cell A1 of a Google Sheet or Excel.'),()=>flash('The browser blocked copying.'))}catch(e){flash('The browser blocked copying.')}};
+
+let armed=false,armT;
+$('clear').onclick=async()=>{if(!armed){armed=true;$('clear').textContent='Tap again to delete every round';armT=setTimeout(()=>{armed=false;$('clear').textContent='Clear history'},4000);return}
+ clearTimeout(armT);armed=false;$('clear').textContent='Clear history';const old=runs;runs=[];lsSet(LS,[]);renderLog();
+ if(col)for(const r of old){try{await col.doc(r.id).delete()}catch(e){}}flash('History cleared')};
+
+function setStore(m){$('store').textContent=m||(col&&synced?'History is saved to your Claude account, so it follows you to other devices.':'History is saved in this browser.')}
+
+fillSettings();show('setup');renderLog();
+
+(async()=>{try{dl=standalone?null:await claude.use('downloads')}catch(e){dl=null}document.querySelectorAll('.dl').forEach(b=>b.hidden=!dl&&!standalone)})();
+(async()=>{try{
+ const db=await claude.use('db'),user=await claude.use('user');if(!db||!user)return setStore();
+ const uid=await user.id();if(!uid)return setStore();
+ col=db.collection('sessions/'+uid+'/runs');
+ const timer=setTimeout(()=>setStore('Can’t reach your saved history yet. New rounds are kept in this browser meanwhile.'),10000);
+ col.onSnapshot(async snap=>{
+  const remote=snap.docs.map(d=>d.data()).filter(validRun),ids=new Set(remote.map(r=>r.id));
+  const localOnly=runs.filter(r=>!ids.has(r.id));
+  runs=remote.concat(localOnly).sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0);lsSet(LS,runs);if(!G)renderLog();
+  if(!snap.metadata.fromCache){clearTimeout(timer);if(!synced){synced=true;setStore();for(const r of localOnly){try{await col.doc(r.id).set(r)}catch(e){}}}}
+ },()=>{clearTimeout(timer);col=null;synced=false;setStore()});
+}catch(e){col=null;setStore()}})();
+}
+</script>
+</body></html>
